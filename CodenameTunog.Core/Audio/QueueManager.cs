@@ -16,14 +16,14 @@ public sealed class QueueManager
 
     public SongData? IncrementSong()
     {
-        if (SongList.Count < (Position + 1)) return null;
+        if ((Position + 1) > SongList.Count) return null;
 
         return SongList[++Position];
     }
 
     public SongData? DecrementSong()
     {
-        if (SongList.Count > (Position - 1)) return null;
+        if ((Position - 1) < 0) return null;
 
         return SongList[--Position];
     }
