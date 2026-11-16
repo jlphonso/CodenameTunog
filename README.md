@@ -5,7 +5,7 @@ TODOs (CORE):
 - [ ] implement music indexing of `%userprofile%/Music` (or maybe not)
 - [ ] metadata lookup and fetching (or maybe not)
 - [ ] music queue
-- [ ] music playback
+- [x] music playback
 - [ ] 
 
 TODOs (UI):
