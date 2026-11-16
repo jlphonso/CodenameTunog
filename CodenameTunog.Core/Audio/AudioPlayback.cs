@@ -2,7 +2,7 @@ using CodenameTunog.Core.Native.Audio;
 
 namespace CodenameTunog.Core.Audio;
 
-public class AudioPlayback(AudioDevice currentDevice, AudioSound currentSound)
+public sealed class AudioPlayback(AudioDevice currentDevice, AudioSound currentSound)
 {
     float _volume = currentDevice.Gain;
     PlaybackState _state = currentSound.State;

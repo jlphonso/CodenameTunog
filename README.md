@@ -3,8 +3,11 @@
 
 TODOs (CORE):
 - [ ] implement music indexing of `%userprofile%/Music` (or maybe not)
-- [ ] metadata lookup and fetching (or maybe not)
-- [ ] music queue
+- [ ] implement a limited form of music indexing
+    - [ ] metadata reading
+    - [ ] artwork display
+- [ ] metadata lookup and fetching via iTunes API (or maybe not)
+- [x] music queue
 - [x] music playback
 - [ ] 
 

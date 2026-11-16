@@ -3,7 +3,7 @@ using CodenameTunog.Core.Native.Audio;
 namespace CodenameTunog.Core.Audio;
 
 // SINGLETON
-public class PlaybackManager
+public sealed class PlaybackManager
 {
     static readonly PlaybackManager INSTANCE = new();
     public static PlaybackManager Get() => INSTANCE;
