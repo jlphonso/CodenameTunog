@@ -16,7 +16,6 @@ public enum PlaybackState
     Stopped,
 }
 
-
 public sealed unsafe class AudioSound(MaSound* sound) : IDisposable
 {
     PlaybackState state;
@@ -80,6 +79,16 @@ public sealed unsafe class AudioSound(MaSound* sound) : IDisposable
         state = value;
         StateChanged?.Invoke(this, value);
     }
+
+    // special case, can error
+    public float GetTimePositionSeconds()
+    {
+        float result = 0;
+
+        MiniAudio.SoundGetCursorInSeconds(sound, ref result).CheckError();
+        return result;
+    }
+    public void SetTimePositionSeconds(float value) => MiniAudio.SoundSeekToSecond(sound, value).CheckError();
 
     public void Pause()
     {

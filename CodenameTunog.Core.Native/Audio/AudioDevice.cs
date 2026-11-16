@@ -64,15 +64,7 @@ public sealed unsafe class AudioDevice(AudioAdapter adapter, MaEngine* engine, A
         var maFlags = Helper.Convert(flags);
 
         MaSound* pSound = default;
-        try
-        {
-            MiniAudio.SoundInitFromFile(engine, path, (uint)maFlags, null, null, pSound).CheckError();
-        }
-        catch
-        {
-            engine = null;
-            throw;
-        }
+        MiniAudio.SoundInitFromFile(engine, path, (uint)maFlags, null, null, pSound).CheckError();
 
         var sound = new AudioSound(pSound);
         sounds.Add(sound);

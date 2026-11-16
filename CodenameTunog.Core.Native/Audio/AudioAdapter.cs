@@ -81,6 +81,8 @@ public sealed unsafe class AudioAdapter : IDisposable
         }
     }
 
+    public List<AudioDeviceInfo> GetDevices() => [..playbackDeviceInfos];
+
     public void Initialize()
     {
         var config = MiniAudio.ResourceManagerConfigInit();
@@ -103,15 +105,7 @@ public sealed unsafe class AudioAdapter : IDisposable
         }
 
         MaEngine* engine = default;
-        try
-        {
-            MiniAudio.EngineInit(config, engine).CheckError();
-        }
-        catch
-        {
-            engine = null;
-            throw;
-        }
+        MiniAudio.EngineInit(config, engine).CheckError();
 
         return new(this, engine, desc);
     }
