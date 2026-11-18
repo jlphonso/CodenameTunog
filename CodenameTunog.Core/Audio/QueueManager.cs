@@ -10,25 +10,29 @@ public sealed class QueueManager
 
     public int Position = 0;
 
-    readonly List<SongData> SongList = [];
+    readonly List<SongMetadata> SongList = [];
 
-    public SongData GetCurrentSong() => SongList[Position];
+    public SongMetadata GetCurrentSong() => SongList[Position];
 
-    public SongData? IncrementSong()
+    public SongMetadata? IncrementSong()
     {
         if ((Position + 1) > SongList.Count) return null;
 
         return SongList[++Position];
     }
 
-    public SongData? DecrementSong()
+    public SongMetadata? DecrementSong()
     {
         if ((Position - 1) < 0) return null;
 
         return SongList[--Position];
     }
 
-    public void InsertSong(in SongData song) => SongList.Insert(Position++, song);
+    public bool IsAtStart() => Position == 0;
 
-    public void RemoveSong(in SongData song) => SongList.Remove(song);
+    public bool IsAtEnd() => Position >= (SongList.Count - 1);
+
+    public void InsertSong(in SongMetadata song) => SongList.Insert(Position++, song);
+
+    public void RemoveSong(in SongMetadata song) => SongList.Remove(song);
 }
