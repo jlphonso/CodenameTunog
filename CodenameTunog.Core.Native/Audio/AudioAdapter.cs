@@ -107,6 +107,6 @@ public sealed unsafe class AudioAdapter : IDisposable
         MaEngine* engine = default;
         MiniAudio.EngineInit(config, engine).CheckError();
 
-        return new(this, engine, desc);
+        return new(engine, desc);
     }
 }

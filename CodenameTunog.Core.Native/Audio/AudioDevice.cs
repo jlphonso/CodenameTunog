@@ -22,7 +22,7 @@ public enum SoundFlags
     UnknownLength = 1 << 2,
 }
 
-public sealed unsafe class AudioDevice(AudioAdapter adapter, MaEngine* engine, AudioDeviceDesc deviceDesc) : IDisposable
+public sealed unsafe class AudioDevice(MaEngine* engine, AudioDeviceDesc deviceDesc) : IDisposable
 {
     readonly List<AudioSound> sounds = [];
 
