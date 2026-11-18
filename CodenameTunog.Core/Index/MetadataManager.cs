@@ -1,0 +1,54 @@
+using System.Collections.Concurrent;
+using ATL;
+
+namespace CodenameTunog.Core.Index;
+
+public readonly record struct SongMetadata(
+    string Path,
+    string Title,
+    string Artist,
+    int Duration,
+    int? RecordingYear,
+    MemoryStream? CoverPicture
+)
+{
+    public bool Equals(SongMetadata other) => Path == other.Path;
+    public override int GetHashCode() => Path.GetHashCode();
+}
+
+// SINGLETON
+public sealed class MetadataManager
+{
+    static readonly MetadataManager INSTANCE = new();
+    public static MetadataManager Get() => INSTANCE;
+
+    readonly ConcurrentDictionary<string, SongMetadata> metadataCache = [];
+
+    public SongMetadata GetMetadata(string path)
+    {
+        if (metadataCache.TryGetValue(path, out var cachedMetadata))
+        {
+            return cachedMetadata;
+        }
+        else
+        {
+            var metadata = ReadMetadata(path);
+            metadataCache.TryAdd(path, metadata);
+
+            return metadata;
+        }
+    }
+
+    private SongMetadata ReadMetadata(string path)
+    {
+        var track = new Track(path);
+        
+        int? year = track.Date != null ? track.Date?.Year : track.Year;
+
+        var pictures = track.EmbeddedPictures;
+        var picContainer = pictures.FirstOrDefault();
+        MemoryStream? picture = picContainer != null ? new(picContainer.PictureData) : null;
+
+        return new(path, track.Title, track.Artist, track.Duration, year, picture);
+    }
+}
