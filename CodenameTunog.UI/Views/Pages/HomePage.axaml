@@ -13,15 +13,11 @@
     <vm:HomeViewModel/>
   </Design.DataContext>
 
-  <DockPanel LastChildFill="True">
-    <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-            CornerRadius="8"
-            Margin="4"
-            BoxShadow="0 4 8 -2 #40000000"
-            DockPanel.Dock="Right">
-      <container:PlayerContainer Width="400" />
-    </Border>
-
-    <Label>ts home cuhh</Label>
-  </DockPanel>
+  <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+          CornerRadius="8"
+          Margin="4"
+          BoxShadow="0 4 8 -2 #40000000"
+          DockPanel.Dock="Right">
+    <container:PlayerContainer/>
+  </Border>
 </UserControl>

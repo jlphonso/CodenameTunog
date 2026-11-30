@@ -11,7 +11,7 @@ public partial class MainViewModel : ViewModelBase
 
     public Dictionary<string, ViewModelBase> Pages = new() {
         ["home"] = new HomeViewModel(),
-        ["settings"] = new SettingsViewModel(),
+        // ["settings"] = new SettingsViewModel(),
     };
 
     public MainViewModel()

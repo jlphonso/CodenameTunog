@@ -3,32 +3,68 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:ic="using:FluentIcons.Avalonia.Fluent"
         xmlns:vm="using:CodenameTunog.UI.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="680"
         x:Class="CodenameTunog.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="Audiora"
-        MinWidth="800" MinHeight="600"
-        ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="40"
-        WindowDecorations="Full">
+        MinWidth="800" MinHeight="680">
 
   <Design.DataContext>
     <vm:MainViewModel />
   </Design.DataContext>
 
   <DockPanel LastChildFill="True">
-    <!-- Topbar -->
-    <Grid WindowDecorationProperties.ElementRole="TitleBar"
-          DockPanel.Dock="Top"
-          Height="40"
-          ColumnDefinitions="*,Auto"
-          Background="{DynamicResource LayerFillColorDefaultBrush}">
-    </Grid>
+    <!-- Topbar menu -->
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_Media">
+        <MenuItem Header="Open _File" Command="{Binding OpenFileClick}">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="Document" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Open _Folder">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="Folder" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="_Exit">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="ArrowExit" />
+          </MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="_Audio">
+        <MenuItem Header="Audio _Device" />
+        <Separator />
+        <MenuItem Header="_Increase volume">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="Speaker2" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="D_ecrease volume">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="Speaker1" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="_Mute">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="SpeakerMute" />
+          </MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="_Theme">
+        <MenuItem Header="Sys_tem Default" />
+        <MenuItem Header="_Light" />
+        <MenuItem Header="_Dark" />
+      </MenuItem>
+    </Menu>
 
     <!-- Main Content -->
-    <ui:FANavigationView x:Name="LeftNav"
+    <!-- <ui:FANavigationView x:Name="LeftNav"
                         Background="{DynamicResource LayerFillColorDefaultBrush}"
                         PaneDisplayMode="LeftCompact"
                         IsBackButtonVisible="False"
@@ -48,6 +84,9 @@
       <TransitioningContentControl x:Name="ContentFrame"
                                   Margin="4"
                                   Content="{Binding CurrentPage}" />
-    </ui:FANavigationView>
+    </ui:FANavigationView> -->
+
+    <TransitioningContentControl x:Name="ContentFrame"
+                                  Content="{Binding CurrentPage}" />
   </DockPanel>
 </Window>

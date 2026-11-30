@@ -16,9 +16,9 @@
     <DataTemplate DataType="{x:Type vm:HomeViewModel}">
       <vpage:HomePage />
     </DataTemplate>
-    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+    <!-- <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
       <vpage:SettingsPage />
-    </DataTemplate>
+    </DataTemplate> -->
   </Application.DataTemplates>
 
   <Application.Styles>

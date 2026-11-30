@@ -1,153 +1,217 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:ui="using:FluentAvalonia.UI.Controls"
-             xmlns:vm="using:CodenameTunog.UI.ViewModels"
-             xmlns:ic="using:FluentIcons.Avalonia.Fluent"
-             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
-             x:Class="CodenameTunog.UI.Views.Containers.PlayerContainer"
-             x:DataType="vm:PlayerContainerViewModel">
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+       xmlns:ui="using:FluentAvalonia.UI.Controls"
+       xmlns:vm="using:CodenameTunog.UI.ViewModels"
+       xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+       xmlns:conv="using:CodenameTunog.UI.Converters"
+       mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+       x:Class="CodenameTunog.UI.Views.Containers.PlayerContainer"
+       x:DataType="vm:PlayerContainerViewModel">
 
-  <StackPanel>
-    <RelativePanel Margin="10">
-      <Border Name="MusicCover"
-              Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-              CornerRadius="8"
-              BoxShadow="0 4 8 -2 #40000000"
-              RelativePanel.AlignHorizontalCenterWithPanel="True"
-              RelativePanel.AlignTopWithPanel="True">
-        <Panel ClipToBounds="True">
-          <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
-                  IsVisible="{Binding MusicCover, Converter={x:Static ObjectConverters.IsNull}}">
-            <ic:SymbolIcon Symbol="MusicNote2"
-                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                           FontSize="180" />
-          </Border>
-          <Image Margin="0"
-                Height="400"
-                Width="390"
-                Source="{Binding MusicCover}"
-                Stretch="Uniform" />
-        </Panel>
+  <UserControl.DataContext>
+    <vm:PlayerContainerViewModel />
+  </UserControl.DataContext>
+  
+  <StackPanel VerticalAlignment="Center">
+    <RelativePanel Margin="32,16">
+      <Border Name="MusicCoverContainer"
+          Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+          CornerRadius="8"
+          BoxShadow="0 4 8 -2 #40000000"
+          RelativePanel.AlignHorizontalCenterWithPanel="True"
+          RelativePanel.AlignTopWithPanel="True">
+      <Panel ClipToBounds="True">
+        <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
+            IsVisible="{Binding MusicCover, Converter={x:Static ObjectConverters.IsNull}}">
+          <ic:SymbolIcon Symbol="MusicNote2"
+                         Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                         FontSize="180" />
+        </Border>
+        <Image Name="MusicCoverImage"
+               Margin="0"
+               Height="360"
+               Width="360"
+               Source="{Binding MusicCover}"
+               Stretch="Uniform" />
+      </Panel>
       </Border>
-      <TextBlock Name="MusicTitle"
-                Text="{Binding MusicTitle, FallbackValue=Unknown Song}"
-                FontWeight="SemiBold"
-                FontSize="22"
-                Margin="0,10,0,0"
-                RelativePanel.Below="MusicCover" />
-      <TextBlock Name="MusicArtist"
-                Text="{Binding MusicArtist, FallbackValue=Unknown Artist}"
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                FontSize="18"
-                RelativePanel.Below="MusicTitle" />
+      <TextBlock Name="MusicTitleDisplay"
+          Text="{Binding MusicTitle, TargetNullValue=-, FallbackValue=Unknown Song}"
+          FontWeight="SemiBold"
+          FontSize="24"
+          Margin="0,16,0,0"
+          RelativePanel.AlignHorizontalCenterWith="MusicCoverContainer"
+          RelativePanel.Below="MusicCoverContainer" />
+      <StackPanel Name="MusicAdditionalInfoDisplay"
+                  Orientation="Horizontal"
+                  VerticalAlignment="Center"
+                  Spacing="8"
+                  RelativePanel.AlignHorizontalCenterWith="MusicCoverContainer"
+                  RelativePanel.Below="MusicTitleDisplay">
+        <TextBlock Name="MusicArtistDisplay"
+            Text="{Binding MusicArtist, TargetNullValue=-,FallbackValue=Unknown Artist}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            FontSize="16" />
+        <ic:SymbolIcon Symbol="Circle"
+                       IconVariant="Filled"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       FontSize="4"
+                       Margin="0,2,0,0" />
+        <TextBlock Name="MusicYearCreationDisplay"
+            Text="{Binding MusicYearCreation, TargetNullValue=20XX,FallbackValue=20XX}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            FontSize="16" />
+      </StackPanel>
     </RelativePanel>
-    <StackPanel Margin="10">
-      <Slider x:Name="TimePositionSlider" Value="25" />
 
-      <Grid ColumnDefinitions="Auto, Auto, Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
-    
-    <!-- Shared Styles for Media Buttons -->
-    <Grid.Styles>
-        <!-- Subdued Secondary Buttons Style -->
-        <Style Selector="Button.SubduedButton">
+    <StackPanel Margin="32,8">
+      <StackPanel.Styles>
+        <!-- Button style as Subdued -->
+        <Style Selector="Button">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}"/>
+          <Setter Property="Padding" Value="6"/>
+          
+          <Style Selector="^:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#7B7993"/>
-            <Setter Property="Padding" Value="6"/>
-            <Style Selector="^:pointerover /template/ ContentPresenter">
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="Foreground" Value="#4B36CC"/>
-            </Style>
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+          </Style>
+
+          <Style Selector="^:pointerover ic|SymbolIcon">
+            <Setter Property="IconVariant" Value="Filled" />
+          </Style>
+
+          <Style Selector="^:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabled}" />
+          </Style>
+
+          <Style Selector="^:disabled ic|SymbolIcon">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabled}" />
+          </Style>
         </Style>
-        
-        <!-- Customizing the Volume Slider to look like a simple track and a dot -->
-        <Style Selector="Slider.VolumeSlider">
-            <Setter Property="MinWidth" Value="40"/>
-            <Setter Property="Maximum" Value="100"/>
-            <Setter Property="Value" Value="80"/>
-            
-            <!-- Style the background track line -->
-            <Style Selector="^ /template/ Track /template/ Border#TrackBackground">
-                <Setter Property="Background" Value="#E0E0E0"/>
-                <Setter Property="Height" Value="3"/>
-                <Setter Property="CornerRadius" Value="1.5"/>
-            </Style>
-            <!-- Hide the dynamic selection accent color fill if you just want a single uniform track color -->
-            <Style Selector="^ /template/ Track /template/ Border#DecreaseRepeatButton">
-                <Setter Property="Background" Value="Transparent"/>
-            </Style>
-            
-            <!-- Style the slider drag thumb (the dot) -->
-            <Style Selector="^ /template/ Thumb">
-                <Setter Property="Width" Value="8"/>
-                <Setter Property="Height" Value="8"/>
-                <Setter Property="Background" Value="#4B36CC"/>
-                <Setter Property="CornerRadius" Value="4"/>
-                <Setter Property="BorderThickness" Value="0"/>
-                <Style Selector="^:pointerover /template/ Border">
-                    <Setter Property="Background" Value="#3B26B3"/>
-                </Style>
-            </Style>
+
+        <Style Selector="Button.PlaybackControl">
+          <Setter Property="IsEnabled" Value="{Binding MusicLoaded}" />
         </Style>
-    </Grid.Styles>
 
-    <!-- COLUMN 1: Playback Buttons Navigation -->
-    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-        <!-- 1. Shuffle -->
-        <Button Classes="SubduedButton">
-            <PathIcon Data="M10.59,9.17 L5.41,4 L4,5.41 L9.17,10.59 L10.59,9.17 Z M14.5,4 L16.5,6 L13,9.5 L14.5,11 L18,7.5 L20,9.5 L20,4 L14.5,4 Z M14.5,14.5 L13,16 L16.5,19.5 L14.5,21.5 L20,21.5 L20,16 L18,18 L14.5,14.5 Z M4,18.59 L5.41,20 L10.59,14.83 L9.17,13.41 L4,18.59 Z" Width="16" Height="16"/>
-        </Button>
+        <!-- Remove white thing to slider thumb -->
+        <Style Selector="Slider">
+          <Style.Resources>
+            <x:Double x:Key="SliderHorizontalThumbWidth">0</x:Double>
+            <x:Double x:Key="SliderHorizontalThumbHeight">20</x:Double>
+          </Style.Resources>
+        </Style>
+      </StackPanel.Styles>
 
-        <!-- 2. Previous -->
-        <Button Classes="SubduedButton">
-            <PathIcon Data="M6,6 L8,6 L8,18 L6,18 L6,6 Z M9.5,12 L18,18 L18,6 L9.5,12 Z" Width="16" Height="16"/>
-        </Button>
+      <!-- Playback Slider -->
+      <Panel>
+        <Grid ColumnDefinitions="Auto,*,Auto" 
+              ColumnSpacing="16"
+              VerticalAlignment="Center">
+          <TextBlock Name="CurrentDurationTimeDisplay"
+                     Grid.Column="0"
+                     FontSize="20"
+                     Padding="0,8,0,0">
+            <TextBlock.Text>
+              <MultiBinding Converter="{x:Static conv:PlayerContainerConverters.TimeOrDashes}">
+                <Binding Path="MusicLoaded" />
+                <Binding Path="StateCurrentDuration" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <Slider Name="TimePositionSlider"
+                  Value="{Binding StateCurrentDuration}"
+                  IsEnabled="{Binding MusicLoaded}"
+                  Minimum="0"
+                  Maximum="{Binding MusicTotalDuration, TargetNullValue=0}"
+                  SmallChange="1"
+                  LargeChange="5"
+                  PointerMoved="TimePositionSlider_PointerMoved"
+                  PointerCaptureLost="TimePositionSlider_PointerCaptureLost"
+                  PointerExited="TimePositionSlider_PointerExited"
+                  Grid.Column="1" />
+          <TextBlock Name="TotalDurationTimeDisplay"
+                     Text="{Binding MusicTotalDuration, Converter={x:Static conv:PlayerContainerConverters.TimeSeconds}}"
+                     Grid.Column="2"
+                     FontSize="20"
+                     Padding="0,8,0,0" />
+        </Grid>
 
-        <!-- 3. Main Circular Play Button -->
-        <Button Width="42" 
-                Height="42" 
-                Background="#4B36CC" 
-                Foreground="White"
-                CornerRadius="21"
-                Padding="3,0,0,0">
-            <Button.Styles>
-                <Style Selector="Button:pointerover /template/ ContentPresenter">
-                    <Setter Property="Background" Value="#3B26B3"/>
-                    <Setter Property="Foreground" Value="White"/>
-                </Style>
-            </Button.Styles>
-            <PathIcon Data="M8,5 L19,12 L8,19 Z" Width="14" Height="14"/>
-        </Button>
+        <Popup Name="TimePositionHoverPopup"
+               PlacementTarget="{Binding #TimePositionSlider}"
+               Placement="TopEdgeAlignedLeft"
+               VerticalOffset="-4">
+          <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                  BorderBrush="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="4"
+                  Padding="6,2">
+            <TextBlock Name="TimePositionHoverText" />
+          </Border>
+        </Popup>
+      </Panel>
+      
+      <!-- Playback Controls -->
+      <RelativePanel>
+        <StackPanel Name="PlaybackButtonsContainer"
+                    Orientation="Horizontal"
+                    Spacing="16"
+                    VerticalAlignment="Center"
+                    RelativePanel.AlignHorizontalCenterWithPanel="True">
+          <Button Name="PreviousButton"
+                  Classes="PlaybackControl"
+                  Command="{Binding GotoPreviousTrack}">
+            <ic:SymbolIcon Symbol="Previous"
+                           FontSize="24" />
+          </Button>
 
-        <!-- 4. Next -->
-        <Button Classes="SubduedButton">
-            <PathIcon Data="M6,18 L14.5,12 L6,6 L6,18 Z M16,6 L18,6 L18,18 L16,18 L16,6 Z" Width="16" Height="16"/>
-        </Button>
+          <Button Name="ToggleButton"
+                  Classes="PlaybackControl"
+                  Padding="-2,0,0,0"
+                  Command="{Binding TogglePlayback}">
+            <Panel>
+              <ic:SymbolIcon Symbol="Play"
+                             FontSize="24"
+                             IsVisible="{Binding !StateIsPlaying, FallbackValue=True}" />
+              <ic:SymbolIcon Symbol="Pause"
+                             FontSize="24"
+                             IsVisible="{Binding StateIsPlaying, FallbackValue=False}" />
+            </Panel>
+          </Button>
 
-        <!-- 5. Repeat -->
-        <Button Classes="SubduedButton">
-            <PathIcon Data="M7,7 H17 V10 L21,6 L17,2 V5 H5 V11 H7 V7 Z M17,17 H7 V14 L3,18 L7,22 V19 H19 V13 H17 V17 Z" Width="16" Height="16"/>
-        </Button>
-    </StackPanel>
+          <Button Name="NextButton"
+                  Classes="PlaybackControl"
+                  Command="{Binding GotoNextTrack}">
+            <ic:SymbolIcon Symbol="Next"
+                           FontSize="24" />
+          </Button>
+        </StackPanel>
 
-    <!-- COLUMN 2: Spacing element between buttons and volume -->
-    <Border Grid.Column="1" Width="20"/>
+        <StackPanel Orientation="Horizontal"
+                    Spacing="8"
+                    RelativePanel.AlignRightWithPanel="True">
+          <Button Name="MuteButton"
+                  Command="{Binding ToggleMuteVolume}">
+            <ic:SymbolIcon Symbol="{Binding #VolumeSlider.Value, Converter={x:Static conv:PlayerContainerConverters.VolumeIcon}}"
+                            FontSize="24" />
+          </Button>
 
-    <!-- COLUMN 3: Volume Controls Container -->
-    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <!-- Volume Icon Button -->
-        <Button Classes="SubduedButton">
-            <PathIcon Data="M3,9 V15 H7 L12,20 V4 L7,9 H3 Z M16.5,12 C16.5,10.23 15.48,8.71 14,8 V16 C15.48,15.29 16.5,13.77 16.5,12 Z" Width="16" Height="16"/>
-        </Button>
-        
-        <!-- Interactive Volume Track Line & Dot -->
-        <Slider Classes="VolumeSlider"/>
-    </StackPanel>
-    
-</Grid>
-
+          <Slider Name="VolumeSlider"
+                  Classes="VolumeSlider2"
+                  Width="120"
+                  Minimum="0"
+                  Maximum="1"
+                  SmallChange="0.02"
+                  LargeChange="0.1"
+                  Value="{Binding StateCurrentVolume}" />
+        </StackPanel>
+      </RelativePanel>
     </StackPanel>
   </StackPanel>
 </UserControl>
