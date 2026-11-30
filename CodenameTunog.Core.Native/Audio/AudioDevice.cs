@@ -48,7 +48,7 @@ public sealed unsafe class AudioDevice(MaEngine* engine, AudioDeviceDesc deviceD
             }
 
             MiniAudio.EngineUninit(engine);
-            engine = null;
+            NativeAlloc.Free(ref engine);
         }
     }
 
@@ -63,8 +63,16 @@ public sealed unsafe class AudioDevice(MaEngine* engine, AudioDeviceDesc deviceD
     {
         var maFlags = Helper.Convert(flags);
 
-        MaSound* pSound = default;
-        MiniAudio.SoundInitFromFile(engine, path, (uint)maFlags, null, null, pSound).CheckError();
+        var pSound = NativeAlloc.AllocZeroed<MaSound>();
+        try
+        {
+            MiniAudio.SoundInitFromFile(engine, path, (uint)maFlags, null, null, pSound).CheckError();
+        }
+        catch
+        {
+            NativeAlloc.Free(ref pSound);
+            throw;
+        }
 
         var sound = new AudioSound(pSound);
         sounds.Add(sound);

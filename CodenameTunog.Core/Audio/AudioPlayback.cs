@@ -21,7 +21,7 @@ public sealed class AudioPlayback(AudioDevice currentDevice, AudioSound currentS
 
     public event EventHandler<PlaybackState>? StateChanged;
 
-    public void OnVolumeChanged(float value)
+    private void OnVolumeChanged(float value)
     {
         if (_volume == value) return;
 
@@ -36,14 +36,10 @@ public sealed class AudioPlayback(AudioDevice currentDevice, AudioSound currentS
 
     public void Change(AudioDevice newDevice, AudioSound newSound)
     {
-        float currentTimePos = currentSound.GetTimePositionSeconds();
-
         currentSound = newSound;
         currentDevice = newDevice;
 
         newDevice.Gain = _volume;
-
-        newSound.SetTimePositionSeconds(currentTimePos);
 
         switch (_state)
         {

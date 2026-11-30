@@ -26,8 +26,18 @@ public sealed unsafe class AudioAdapter : IDisposable
 
     public AudioAdapter()
     {
-        *context = default;
-        MiniAudio.ContextInit(null, 0, null, context).CheckError();
+        context = NativeAlloc.AllocZeroed<MaContext>();
+
+        try
+        {
+            MiniAudio.ContextInit(null, 0, null, context).CheckError();
+        }
+        catch
+        {
+            NativeAlloc.Free(ref context);
+            throw;
+        }
+
         RefreshDevices();
     }
 
@@ -46,13 +56,13 @@ public sealed unsafe class AudioAdapter : IDisposable
         if (resourceManager != null)
         {
             MiniAudio.ResourceManagerUninit(resourceManager);
-            resourceManager = null;
+            NativeAlloc.Free(ref resourceManager);
         }
 
         if (context != null)
         {
             MiniAudio.ContextUninit(context);
-            context = null;
+            NativeAlloc.Free(ref context);
         }
     }
 
@@ -86,9 +96,17 @@ public sealed unsafe class AudioAdapter : IDisposable
     public void Initialize()
     {
         var config = MiniAudio.ResourceManagerConfigInit();
+        resourceManager = NativeAlloc.AllocZeroed<MaResourceManager>();
 
-        *resourceManager = default;
-        MiniAudio.ResourceManagerInit(config, resourceManager).CheckError();
+        try
+        {
+            MiniAudio.ResourceManagerInit(config, resourceManager).CheckError();
+        }
+        catch
+        {
+            NativeAlloc.Free(ref resourceManager);
+            throw;
+        }
     }
 
     public AudioDevice CreatePlaybackDevice(in AudioDeviceDesc desc)
@@ -104,8 +122,17 @@ public sealed unsafe class AudioAdapter : IDisposable
             config.PPlaybackDeviceID = &deviceId;
         }
 
-        MaEngine* engine = default;
-        MiniAudio.EngineInit(config, engine).CheckError();
+        var engine = NativeAlloc.AllocZeroed<MaEngine>();
+
+        try
+        {
+            MiniAudio.EngineInit(config, engine).CheckError();
+        }
+        catch
+        {
+            NativeAlloc.Free(ref engine);
+            throw;
+        }
 
         return new(engine, desc);
     }

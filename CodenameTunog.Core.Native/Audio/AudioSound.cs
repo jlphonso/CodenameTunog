@@ -36,6 +36,7 @@ public sealed unsafe class AudioSound(MaSound* sound) : IDisposable
         if (disposing)
         {
             MiniAudio.SoundUninit(sound);
+            NativeAlloc.Free(ref sound);
         }
     }
 
