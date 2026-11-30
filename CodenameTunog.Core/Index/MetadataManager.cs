@@ -16,8 +16,13 @@ public readonly record struct SongMetadata(
     public override int GetHashCode() => Path.GetHashCode();
 }
 
+public interface IMetadataManager
+{
+    public SongMetadata GetMetadata(string path);
+}
+
 // SINGLETON
-public sealed class MetadataManager
+public sealed class MetadataManager : IMetadataManager
 {
     static readonly MetadataManager INSTANCE = new();
     public static MetadataManager Get() => INSTANCE;

@@ -2,18 +2,25 @@ using CodenameTunog.Core.Native.Audio;
 
 namespace CodenameTunog.Core.Audio;
 
+public interface IPlaybackManager
+{
+    public AudioPlayback? GetAudioPlayback();
+    public List<AudioDeviceInfo> GetPlaybackDevices();
+    public void ChangePlaybackDevice(in AudioDeviceDesc deviceDesc);
+    public void LoadPlaybackFromFile(string path);
+    public void RunUpdate();
+}
+
 // SINGLETON
-public sealed class PlaybackManager
+public sealed class PlaybackManager : IPlaybackManager
 {
     static readonly PlaybackManager INSTANCE = new();
     public static PlaybackManager Get() => INSTANCE;
 
     readonly AudioAdapter adapter = new();
     AudioDevice currentDevice = null!;
-    AudioSound currentSound = null!;
+    AudioSound? currentSound = null;
     AudioPlayback? currentPlayback = null;
-
-    public AudioPlayback? Playback => currentPlayback;
 
     public void Initialize()
     {
@@ -26,6 +33,8 @@ public sealed class PlaybackManager
             Channels = 0,
         }); 
     }
+
+    public AudioPlayback? GetAudioPlayback() => currentPlayback;
 
     public List<AudioDeviceInfo> GetPlaybackDevices()
     {
@@ -46,7 +55,7 @@ public sealed class PlaybackManager
 
     public void LoadPlaybackFromFile(string path)
     {
-        currentSound.Dispose();
+        currentSound?.Dispose();
         currentSound = currentDevice.CreateSoundFromFile(path, SoundFlags.Streaming);
 
         if (currentPlayback == null)
@@ -59,7 +68,7 @@ public sealed class PlaybackManager
         }
     }
 
-    public void Update()
+    public void RunUpdate()
     {
         currentPlayback?.Update();
     }

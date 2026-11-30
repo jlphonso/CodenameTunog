@@ -2,8 +2,19 @@ using CodenameTunog.Core.Index;
 
 namespace CodenameTunog.Core.Audio;
 
+public interface IQueueManager
+{
+    public SongMetadata GetCurrentSong();
+    public SongMetadata? IncrementSong();
+    public SongMetadata? DecrementSong();
+    public bool IsAtStart();
+    public bool IsAtEnd();
+    public void InsertSong(in SongMetadata song);
+    public void RemoveSong(in SongMetadata song);
+}
+
 // SINGLETON
-public sealed class QueueManager
+public sealed class QueueManager : IQueueManager
 {
     static readonly QueueManager INSTANCE = new();
     public static QueueManager Get() => INSTANCE;
