@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CodenameTunog.UI.Converters;
 using CodenameTunog.UI.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodenameTunog.UI.Views.Containers;
 
@@ -15,10 +15,16 @@ public partial class PlayerContainer : UserControl
 {
     private PlayerContainerViewModel ViewModel => (PlayerContainerViewModel)DataContext!;
 
-
     public PlayerContainer()
     {
         InitializeComponent();
+        DataContext = App.Services.GetRequiredService<PlayerContainerViewModel>();
+
+        TimePositionSlider.AddHandler(PointerPressedEvent, TimePositionSlider_PointerPressed,
+            RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        TimePositionSlider.AddHandler(PointerReleasedEvent, TimePositionSlider_PointerReleased,
+            RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     private void TimePositionSlider_PointerMoved(object? sender, PointerEventArgs e)
@@ -35,8 +41,8 @@ public partial class PlayerContainer : UserControl
         double ratio = usable > 0 ? Math.Clamp((x - thumbWidth / 2) / usable, 0, 1) : 0;
 
         double value = slider.Minimum + ratio * (slider.Maximum - slider.Minimum);
-        var valueSeconds = ViewModel.MusicTotalDuration ?? 0 * value;
-        TimePositionHoverText.Text = PlayerContainerConverters.ConvertTimeSecondsToString((int)valueSeconds);
+        var valueRounded = (int)(value + 0.5d);
+        TimePositionHoverText.Text = PlayerContainerConverters.ConvertTimeSecondsToString(valueRounded);
 
         TimePositionHoverPopup.IsOpen = true;
         double popupWidth = TimePositionHoverPopup.Child?.Bounds.Width ?? 0;
@@ -51,5 +57,10 @@ public partial class PlayerContainer : UserControl
     private void TimePositionSlider_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
         TimePositionHoverPopup.IsOpen = false;
+        ViewModel.SliderIsDragging = false;
     }
+
+    private void TimePositionSlider_PointerPressed(object? sender, PointerPressedEventArgs e) => ViewModel.SliderIsDragging = true;
+
+    private void TimePositionSlider_PointerReleased(object? sender, PointerReleasedEventArgs e) => ViewModel.SliderIsDragging = false;
 }

@@ -10,10 +10,10 @@
        x:Class="CodenameTunog.UI.Views.Containers.PlayerContainer"
        x:DataType="vm:PlayerContainerViewModel">
 
-  <UserControl.DataContext>
+  <Design.DataContext>
     <vm:PlayerContainerViewModel />
-  </UserControl.DataContext>
-  
+  </Design.DataContext>
+
   <StackPanel VerticalAlignment="Center">
     <RelativePanel Margin="32,16">
       <Border Name="MusicCoverContainer"
@@ -24,7 +24,7 @@
           RelativePanel.AlignTopWithPanel="True">
       <Panel ClipToBounds="True">
         <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
-            IsVisible="{Binding MusicCover, Converter={x:Static ObjectConverters.IsNull}}">
+            IsVisible="{Binding CurrentSong.Cover, Converter={x:Static ObjectConverters.IsNull}}">
           <ic:SymbolIcon Symbol="MusicNote2"
                          Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                          FontSize="180" />
@@ -33,12 +33,12 @@
                Margin="0"
                Height="360"
                Width="360"
-               Source="{Binding MusicCover}"
+               Source="{Binding CurrentSong.Cover}"
                Stretch="Uniform" />
       </Panel>
       </Border>
       <TextBlock Name="MusicTitleDisplay"
-          Text="{Binding MusicTitle, TargetNullValue=-, FallbackValue=Unknown Song}"
+          Text="{Binding CurrentSong.Title, TargetNullValue=-, FallbackValue=-}"
           FontWeight="SemiBold"
           FontSize="24"
           Margin="0,16,0,0"
@@ -51,7 +51,7 @@
                   RelativePanel.AlignHorizontalCenterWith="MusicCoverContainer"
                   RelativePanel.Below="MusicTitleDisplay">
         <TextBlock Name="MusicArtistDisplay"
-            Text="{Binding MusicArtist, TargetNullValue=-,FallbackValue=Unknown Artist}"
+            Text="{Binding CurrentSong.Artist, TargetNullValue=-,FallbackValue=-}"
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             FontSize="16" />
         <ic:SymbolIcon Symbol="Circle"
@@ -60,7 +60,7 @@
                        FontSize="4"
                        Margin="0,2,0,0" />
         <TextBlock Name="MusicYearCreationDisplay"
-            Text="{Binding MusicYearCreation, TargetNullValue=20XX,FallbackValue=20XX}"
+            Text="{Binding CurrentSong.Year, TargetNullValue=20XX,FallbackValue=20XX}"
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             FontSize="16" />
       </StackPanel>
@@ -88,16 +88,12 @@
           <Style Selector="^:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabled}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
           </Style>
 
           <Style Selector="^:disabled ic|SymbolIcon">
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabled}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
           </Style>
-        </Style>
-
-        <Style Selector="Button.PlaybackControl">
-          <Setter Property="IsEnabled" Value="{Binding MusicLoaded}" />
         </Style>
 
         <!-- Remove white thing to slider thumb -->
@@ -112,12 +108,13 @@
       <!-- Playback Slider -->
       <Panel>
         <Grid ColumnDefinitions="Auto,*,Auto" 
-              ColumnSpacing="16"
+              ColumnSpacing="8"
               VerticalAlignment="Center">
           <TextBlock Name="CurrentDurationTimeDisplay"
                      Grid.Column="0"
                      FontSize="20"
-                     Padding="0,8,0,0">
+                     Padding="0,8,0,0"
+                     Margin="8,0">
             <TextBlock.Text>
               <MultiBinding Converter="{x:Static conv:PlayerContainerConverters.TimeOrDashes}">
                 <Binding Path="MusicLoaded" />
@@ -129,18 +126,19 @@
                   Value="{Binding StateCurrentDuration}"
                   IsEnabled="{Binding MusicLoaded}"
                   Minimum="0"
-                  Maximum="{Binding MusicTotalDuration, TargetNullValue=0}"
-                  SmallChange="1"
-                  LargeChange="5"
+                  Maximum="{Binding CurrentSong.Duration, TargetNullValue=0}"
+                  SmallChange="5"
+                  LargeChange="10"
                   PointerMoved="TimePositionSlider_PointerMoved"
                   PointerCaptureLost="TimePositionSlider_PointerCaptureLost"
                   PointerExited="TimePositionSlider_PointerExited"
                   Grid.Column="1" />
           <TextBlock Name="TotalDurationTimeDisplay"
-                     Text="{Binding MusicTotalDuration, Converter={x:Static conv:PlayerContainerConverters.TimeSeconds}}"
+                     Text="{Binding CurrentSong.Duration, FallbackValue=--:--, Converter={x:Static conv:PlayerContainerConverters.TimeSeconds}}"
                      Grid.Column="2"
                      FontSize="20"
-                     Padding="0,8,0,0" />
+                     Padding="0,8,0,0"
+                     Margin="8,0" />
         </Grid>
 
         <Popup Name="TimePositionHoverPopup"
@@ -165,16 +163,21 @@
                     VerticalAlignment="Center"
                     RelativePanel.AlignHorizontalCenterWithPanel="True">
           <Button Name="PreviousButton"
-                  Classes="PlaybackControl"
-                  Command="{Binding GotoPreviousTrack}">
+                  Command="{Binding GotoPreviousTrackCommand}">
+            <Button.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="MusicLoaded" />
+                <Binding Path="!QueueIsAtStart" />
+              </MultiBinding>
+            </Button.IsEnabled>
             <ic:SymbolIcon Symbol="Previous"
                            FontSize="24" />
           </Button>
 
           <Button Name="ToggleButton"
-                  Classes="PlaybackControl"
                   Padding="-2,0,0,0"
-                  Command="{Binding TogglePlayback}">
+                  IsEnabled="{Binding MusicLoaded}"
+                  Command="{Binding TogglePlaybackCommand}">
             <Panel>
               <ic:SymbolIcon Symbol="Play"
                              FontSize="24"
@@ -186,8 +189,13 @@
           </Button>
 
           <Button Name="NextButton"
-                  Classes="PlaybackControl"
-                  Command="{Binding GotoNextTrack}">
+                  Command="{Binding GotoNextTrackCommand}">
+            <Button.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="MusicLoaded" />
+                <Binding Path="!QueueIsAtEnd" />
+              </MultiBinding>
+            </Button.IsEnabled>
             <ic:SymbolIcon Symbol="Next"
                            FontSize="24" />
           </Button>
@@ -197,7 +205,7 @@
                     Spacing="8"
                     RelativePanel.AlignRightWithPanel="True">
           <Button Name="MuteButton"
-                  Command="{Binding ToggleMuteVolume}">
+                  Command="{Binding ToggleMuteVolumeCommand}">
             <ic:SymbolIcon Symbol="{Binding #VolumeSlider.Value, Converter={x:Static conv:PlayerContainerConverters.VolumeIcon}}"
                             FontSize="24" />
           </Button>
