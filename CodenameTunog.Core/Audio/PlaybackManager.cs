@@ -4,7 +4,7 @@ namespace CodenameTunog.Core.Audio;
 
 public interface IPlaybackManager
 {
-    public AudioPlayback? GetAudioPlayback();
+    public AudioPlayback GetAudioPlayback();
     public List<AudioDeviceInfo> GetPlaybackDevices();
     public void ChangePlaybackDevice(in AudioDeviceDesc deviceDesc);
     public void LoadPlaybackFromFile(string path);
@@ -18,9 +18,9 @@ public sealed class PlaybackManager : IPlaybackManager
     public static PlaybackManager Get() => INSTANCE;
 
     readonly AudioAdapter adapter = new();
+    readonly AudioPlayback currentPlayback = new();
     AudioDevice currentDevice = null!;
     AudioSound? currentSound = null;
-    AudioPlayback? currentPlayback = null;
 
     public void Initialize()
     {
@@ -34,7 +34,7 @@ public sealed class PlaybackManager : IPlaybackManager
         }); 
     }
 
-    public AudioPlayback? GetAudioPlayback() => currentPlayback;
+    public AudioPlayback GetAudioPlayback() => currentPlayback;
 
     public List<AudioDeviceInfo> GetPlaybackDevices()
     {
@@ -47,10 +47,7 @@ public sealed class PlaybackManager : IPlaybackManager
         currentDevice.Dispose();
         currentDevice = adapter.CreatePlaybackDevice(deviceDesc);
 
-        if (currentPlayback != null)
-        {
-            currentPlayback.Change(currentDevice);
-        }
+        currentPlayback.SetState(currentDevice);
     }
 
     public void LoadPlaybackFromFile(string path)
@@ -58,14 +55,7 @@ public sealed class PlaybackManager : IPlaybackManager
         currentSound?.Dispose();
         currentSound = currentDevice.CreateSoundFromFile(path, SoundFlags.Streaming);
 
-        if (currentPlayback == null)
-        {
-            currentPlayback = new AudioPlayback(currentDevice, currentSound);
-        }
-        else
-        {
-            currentPlayback.Change(currentDevice, currentSound);
-        }
+        currentPlayback.SetState(currentDevice, currentSound);
     }
 
     public void RunUpdate()

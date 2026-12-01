@@ -9,7 +9,7 @@ public readonly record struct SongMetadata(
     string Artist,
     int Duration,
     int? RecordingYear,
-    MemoryStream? CoverPicture
+    byte[]? CoverPicture
 )
 {
     public bool Equals(SongMetadata other) => Path == other.Path;
@@ -28,6 +28,11 @@ public sealed class MetadataManager : IMetadataManager
     public static MetadataManager Get() => INSTANCE;
 
     readonly ConcurrentDictionary<string, SongMetadata> metadataCache = [];
+
+    private MetadataManager()
+    {
+        Settings.DisplayValueSeparator = ',';
+    }
 
     public SongMetadata GetMetadata(string path)
     {
@@ -52,8 +57,7 @@ public sealed class MetadataManager : IMetadataManager
 
         var pictures = track.EmbeddedPictures;
         var picContainer = pictures.FirstOrDefault();
-        MemoryStream? picture = picContainer != null ? new(picContainer.PictureData) : null;
 
-        return new(path, track.Title, track.Artist, track.Duration, year, picture);
+        return new(path, track.Title, track.Artist, track.Duration, year, picContainer?.PictureData);
     }
 }

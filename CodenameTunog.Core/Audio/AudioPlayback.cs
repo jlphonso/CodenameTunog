@@ -2,15 +2,18 @@ using CodenameTunog.Core.Native.Audio;
 
 namespace CodenameTunog.Core.Audio;
 
-public sealed class AudioPlayback(AudioDevice currentDevice, AudioSound currentSound)
+public sealed class AudioPlayback
 {
-    float _volume = currentDevice.Gain;
-    PlaybackState _state = currentSound.State;
+    private AudioDevice? currentDevice;
+    private AudioSound? currentSound;
+
+    float _volume = 0;
+    PlaybackState _state = default;
 
     public float TimePositionSeconds
     {
-        get => currentSound.GetTimePositionSeconds();
-        set => currentSound.SetTimePositionSeconds(value);
+        get => currentSound?.GetTimePositionSeconds() ?? 0;
+        set => currentSound?.SetTimePositionSeconds(value);
     }
     public float Volume
     {
@@ -26,50 +29,33 @@ public sealed class AudioPlayback(AudioDevice currentDevice, AudioSound currentS
         if (_volume == value) return;
 
         _volume = value;
-        currentDevice.Gain = value;
+        currentDevice?.Gain = value;
     }
 
-    public void Pause() => currentSound.Pause();
-    public void Play() => currentSound.Play();
-    public void Rewind() => currentSound.Rewind();
-    public void Stop() => currentSound.Stop();
+    private void OnSoundStateChanged(object? _, PlaybackState state)
+    {
+        _state = state;
+        StateChanged?.Invoke(this, state);
+    }
 
-    public void Change(AudioDevice newDevice, AudioSound newSound)
+    public void Pause() => currentSound?.Pause();
+    public void Play() => currentSound?.Play();
+    public void Rewind() => currentSound?.Rewind();
+    public void Stop() => currentSound?.Stop();
+
+    public void SetState(AudioDevice newDevice, AudioSound newSound)
     {
         currentSound = newSound;
         currentDevice = newDevice;
 
-        newDevice.Gain = _volume;
-
-        switch (_state)
-        {
-            case PlaybackState.Playing:
-                newSound.Play();
-                break;
-            case PlaybackState.Paused:
-                newSound.Pause();
-                break;
-            case PlaybackState.Stopped:
-                newSound.Stop();
-                break;
-        }
+        currentDevice.Gain = _volume;
+        currentSound.StateChanged += OnSoundStateChanged;
     }
 
-    public void Change(AudioDevice newDevice)
+    public void SetState(AudioDevice newDevice)
     {
-        Change(newDevice, currentSound);
+        SetState(newDevice, currentSound!);
     }
 
-    public void Update()
-    {
-        currentSound.Update();
-
-        if (_state != currentSound.State)
-        {
-            _state = currentSound.State;
-            StateChanged?.Invoke(this, _state);
-        }
-
-        _volume = (_volume != currentDevice.Gain) ? currentDevice.Gain : _volume;
-    }
+    public void Update() => currentDevice?.Update();
 }
