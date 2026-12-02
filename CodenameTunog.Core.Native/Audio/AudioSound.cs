@@ -86,10 +86,11 @@ public sealed unsafe class AudioSound(MaSound* sound) : IDisposable
     {
         float result = 0;
 
-        MiniAudio.SoundGetCursorInSeconds(sound, ref result).CheckError();
+        MiniAudio.SoundGetCursorInSeconds(sound, ref result);
         return result;
     }
-    public void SetTimePositionSeconds(float value) => MiniAudio.SoundSeekToSecond(sound, value).CheckError();
+
+    public void SetTimePositionSeconds(float value) => MiniAudio.SoundSeekToSecond(sound, value);
 
     public void Pause()
     {
@@ -117,7 +118,7 @@ public sealed unsafe class AudioSound(MaSound* sound) : IDisposable
 
     public void Update()
     {
-        if (state != PlaybackState.Playing) return;
+        if (sound == null || state != PlaybackState.Playing) return;
 
         if (!Looping && MiniAudio.SoundAtEnd(sound) != 0)
         {

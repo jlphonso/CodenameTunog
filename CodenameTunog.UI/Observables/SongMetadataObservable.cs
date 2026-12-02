@@ -1,10 +1,11 @@
 using System.IO;
 using Avalonia.Media.Imaging;
 using CodenameTunog.Core.Index;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CodenameTunog.UI.Observables;
 
-public sealed class SongMetadataObservable(SongMetadata meta)
+public partial class SongMetadataObservable(SongMetadata meta) : ObservableObject
 {
     public string Title => meta.Title;
     public string Artist => meta.Artist;

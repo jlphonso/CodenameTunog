@@ -81,7 +81,7 @@ public sealed unsafe class AudioDevice(MaEngine* engine, AudioDeviceDesc deviceD
 
     public void Update()
     {
-        foreach (var sound in sounds)
+        foreach (var sound in sounds.ToArray())
         {
             sound.Update();
         }

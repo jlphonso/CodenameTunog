@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CodenameTunog.Core.Native.Audio;
 
 namespace CodenameTunog.Core.Audio;
@@ -5,9 +6,10 @@ namespace CodenameTunog.Core.Audio;
 public interface IPlaybackManager
 {
     public AudioPlayback GetAudioPlayback();
+    public AudioDeviceInfo GetCurrentDevice();
     public List<AudioDeviceInfo> GetPlaybackDevices();
     public void ChangePlaybackDevice(in AudioDeviceDesc deviceDesc);
-    public void LoadPlaybackFromFile(string path);
+    public bool TryLoadFile(string path);
     public void RunUpdate();
 }
 
@@ -36,6 +38,18 @@ public sealed class PlaybackManager : IPlaybackManager
 
     public AudioPlayback GetAudioPlayback() => currentPlayback;
 
+    public AudioDeviceInfo GetCurrentDevice()
+    {
+        // TODO: optimize ts man, just cache the fuck out of it
+        foreach (var device in GetPlaybackDevices())
+        {
+            if (device.Id == currentDevice.Description.Id)
+                return device;
+        }
+
+        throw new UnreachableException();
+    }
+
     public List<AudioDeviceInfo> GetPlaybackDevices()
     {
         adapter.RefreshDevices();
@@ -50,12 +64,21 @@ public sealed class PlaybackManager : IPlaybackManager
         currentPlayback.SetState(currentDevice);
     }
 
-    public void LoadPlaybackFromFile(string path)
+    public bool TryLoadFile(string path)
     {
         currentSound?.Dispose();
-        currentSound = currentDevice.CreateSoundFromFile(path, SoundFlags.Streaming);
 
-        currentPlayback.SetState(currentDevice, currentSound);
+        try
+        {
+            currentSound = currentDevice.CreateSoundFromFile(path, SoundFlags.Streaming);
+            currentPlayback.SetState(currentDevice, currentSound);
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public void RunUpdate()

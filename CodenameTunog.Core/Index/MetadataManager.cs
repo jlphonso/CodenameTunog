@@ -19,6 +19,7 @@ public readonly record struct SongMetadata(
 public interface IMetadataManager
 {
     public SongMetadata GetMetadata(string path);
+    public bool IsValidSong(string path);
 }
 
 // SINGLETON
@@ -47,6 +48,19 @@ public sealed class MetadataManager : IMetadataManager
 
             return metadata;
         }
+    }
+
+    public bool IsValidSong(string path)
+    {
+        var track = new Track(path);
+
+        // if audio format is unrecognizable
+        if (track.AudioFormat is null || track.AudioFormat == Format.UNKNOWN_FORMAT) return false;
+
+        // if audio couldn't be parsed properly
+        if (track.Duration <= 0 || track.Bitrate <= 0) return false;
+
+        return true;
     }
 
     private SongMetadata ReadMetadata(string path)

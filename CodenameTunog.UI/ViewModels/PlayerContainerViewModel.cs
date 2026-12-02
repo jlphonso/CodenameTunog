@@ -47,7 +47,7 @@ public partial class PlayerContainerViewModel : ViewModelBase
         _playbackManager = playbackManager;
         _queueManager = queueManager;
 
-        _queueManager.PositionChanged += (i) => Dispatcher.UIThread.Post(() =>
+        _queueManager.QueueUpdated += () => Dispatcher.UIThread.Post(() =>
         {
             OnPropertyChanged(nameof(QueueIsAtStart));
             OnPropertyChanged(nameof(QueueIsAtEnd));
@@ -140,13 +140,12 @@ public partial class PlayerContainerViewModel : ViewModelBase
 
     public void LoadMusic(SongMetadata? metadata)
     {
-        CurrentSong = metadata is not null ? new SongMetadataObservable(metadata.Value) : null;
+        if (metadata is not SongMetadata meta) return;
+        CurrentSong = new SongMetadataObservable(meta);
 
-        if (CurrentSong is not null)
-        {
-            StateIsPlaying = true;
-            _playbackManager.LoadPlaybackFromFile(metadata!.Value.Path);
-            _playbackManager.GetAudioPlayback().Play();
-        }
+        if (!_playbackManager.TryLoadFile(meta.Path)) return;
+
+        StateIsPlaying = true;
+        _playbackManager.GetAudioPlayback().Play();
     }
 }
