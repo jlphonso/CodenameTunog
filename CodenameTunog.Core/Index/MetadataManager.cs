@@ -30,11 +30,6 @@ public sealed class MetadataManager : IMetadataManager
 
     readonly ConcurrentDictionary<string, AudioMetadata> metadataCache = [];
 
-    private MetadataManager()
-    {
-        Settings.DisplayValueSeparator = ',';
-    }
-
     public bool TryGetMetadata(string path, [NotNullWhen(true)] out AudioMetadata? metadata)
     {
         if (metadataCache.TryGetValue(path, out var cachedMetadata))
@@ -68,13 +63,17 @@ public sealed class MetadataManager : IMetadataManager
 
     private AudioMetadata ReadMetadata(Track track)
     {
-        int? year = track.Date != null ? track.Date?.Year : track.Year;
-
         var pictures = track.EmbeddedPictures;
         var picContainer = pictures.FirstOrDefault();
 
-        var artist = string.IsNullOrEmpty(track.Artist) ? "Unknown Artist" : track.Artist;
+        var artist = string.IsNullOrEmpty(track.Artist) ? "Unknown Artist" : FormatizeArtist(track.Artist);
+        var year = track.Year == 0 ? null : track.Year;
 
         return new(track.Path, track.Title, artist, track.Duration, year, picContainer?.PictureData);
+    }
+
+    private string FormatizeArtist(string artist)
+    {
+        return string.Join(", ", artist.Split(ATL.Settings.DisplayValueSeparator));
     }
 }
