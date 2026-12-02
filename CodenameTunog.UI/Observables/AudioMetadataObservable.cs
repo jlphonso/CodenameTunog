@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CodenameTunog.UI.Observables;
 
-public partial class SongMetadataObservable(SongMetadata meta) : ObservableObject
+public partial class AudioMetadataObservable(AudioMetadata meta) : ObservableObject
 {
     public string Title => meta.Title;
     public string Artist => meta.Artist;

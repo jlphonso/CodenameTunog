@@ -18,7 +18,7 @@ public partial class PlayerContainerViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MusicLoaded))]
-    public partial SongMetadataObservable? CurrentSong { get; set; }
+    public partial AudioMetadataObservable? CurrentSong { get; set; }
 
     public bool MusicLoaded => CurrentSong is not null;
 
@@ -138,10 +138,10 @@ public partial class PlayerContainerViewModel : ViewModelBase
         LoadMusic(_queueManager.IncrementSong());
     }
 
-    public void LoadMusic(SongMetadata? metadata)
+    public void LoadMusic(AudioMetadata? metadata)
     {
-        if (metadata is not SongMetadata meta) return;
-        CurrentSong = new SongMetadataObservable(meta);
+        if (metadata is not AudioMetadata meta) return;
+        CurrentSong = new AudioMetadataObservable(meta);
 
         if (!_playbackManager.TryLoadFile(meta.Path)) return;
 

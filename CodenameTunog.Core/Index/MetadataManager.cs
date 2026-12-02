@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using ATL;
 
 namespace CodenameTunog.Core.Index;
 
-public readonly record struct SongMetadata(
+public readonly record struct AudioMetadata(
     string Path,
     string Title,
     string Artist,
@@ -12,14 +13,13 @@ public readonly record struct SongMetadata(
     byte[]? CoverPicture
 )
 {
-    public bool Equals(SongMetadata other) => Path == other.Path;
+    public bool Equals(AudioMetadata other) => Path == other.Path;
     public override int GetHashCode() => Path.GetHashCode();
 }
 
 public interface IMetadataManager
 {
-    public SongMetadata GetMetadata(string path);
-    public bool IsValidSong(string path);
+    public bool TryGetMetadata(string path, [NotNullWhen(true)] out AudioMetadata? metadata);
 }
 
 // SINGLETON
@@ -28,32 +28,35 @@ public sealed class MetadataManager : IMetadataManager
     static readonly MetadataManager INSTANCE = new();
     public static MetadataManager Get() => INSTANCE;
 
-    readonly ConcurrentDictionary<string, SongMetadata> metadataCache = [];
+    readonly ConcurrentDictionary<string, AudioMetadata> metadataCache = [];
 
     private MetadataManager()
     {
         Settings.DisplayValueSeparator = ',';
     }
 
-    public SongMetadata GetMetadata(string path)
+    public bool TryGetMetadata(string path, [NotNullWhen(true)] out AudioMetadata? metadata)
     {
         if (metadataCache.TryGetValue(path, out var cachedMetadata))
         {
-            return cachedMetadata;
+            metadata = cachedMetadata;
+            return true;
         }
-        else
-        {
-            var metadata = ReadMetadata(path);
-            metadataCache.TryAdd(path, metadata);
 
-            return metadata;
+        var track = new Track(path);
+        if (!IsValidAudioFile(track))
+        {
+            metadata = null;
+            return false;
         }
+
+        metadata = ReadMetadata(track);
+        metadataCache.TryAdd(path, metadata.Value);
+        return true;
     }
 
-    public bool IsValidSong(string path)
+    private bool IsValidAudioFile(Track track)
     {
-        var track = new Track(path);
-
         // if audio format is unrecognizable
         if (track.AudioFormat is null || track.AudioFormat == Format.UNKNOWN_FORMAT) return false;
 
@@ -63,15 +66,15 @@ public sealed class MetadataManager : IMetadataManager
         return true;
     }
 
-    private SongMetadata ReadMetadata(string path)
+    private AudioMetadata ReadMetadata(Track track)
     {
-        var track = new Track(path);
-        
         int? year = track.Date != null ? track.Date?.Year : track.Year;
 
         var pictures = track.EmbeddedPictures;
         var picContainer = pictures.FirstOrDefault();
 
-        return new(path, track.Title, track.Artist, track.Duration, year, picContainer?.PictureData);
+        var artist = string.IsNullOrEmpty(track.Artist) ? "Unknown Artist" : track.Artist;
+
+        return new(track.Path, track.Title, artist, track.Duration, year, picContainer?.PictureData);
     }
 }

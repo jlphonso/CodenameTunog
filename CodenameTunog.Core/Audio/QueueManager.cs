@@ -9,13 +9,13 @@ public interface IQueueManager
 
     event Action? QueueUpdated;
 
-    SongMetadata? GetFromCurrentPosition();
-    SongMetadata? GotoPosition(int position);
-    SongMetadata? IncrementSong();
-    SongMetadata? DecrementSong();
+    AudioMetadata? GetFromCurrentPosition();
+    AudioMetadata? GotoPosition(int position);
+    AudioMetadata? IncrementSong();
+    AudioMetadata? DecrementSong();
     bool IsAtStart();
     bool IsAtEnd();
-    void Enqueue(SongMetadata song);
+    bool Enqueue(AudioMetadata song);
     void RemoveAt(int index);
 }
 
@@ -25,7 +25,7 @@ public sealed class QueueManager : IQueueManager
     public static QueueManager Get() => INSTANCE;
     private QueueManager() { }
 
-    readonly List<SongMetadata> _songList = [];
+    readonly List<AudioMetadata> _songList = [];
     readonly Lock _lock = new();
     int _position;
 
@@ -34,9 +34,9 @@ public sealed class QueueManager : IQueueManager
 
     public event Action? QueueUpdated;
 
-    public SongMetadata? GetFromCurrentPosition()
+    public AudioMetadata? GetFromCurrentPosition()
     {
-        SongMetadata? meta;
+        AudioMetadata? meta;
         lock (_lock)
         {
             meta = _songList.Count == 0 ? null : _songList[_position];
@@ -51,11 +51,11 @@ public sealed class QueueManager : IQueueManager
     /// </summary>
     /// <param name="position">Non-zero-index based position</param>
     /// <returns></returns>
-    public SongMetadata? GotoPosition(int position)
+    public AudioMetadata? GotoPosition(int position)
     {
         if (position < 1 || position > _songList.Count) return null;
 
-        SongMetadata? meta;
+        AudioMetadata? meta;
         lock (_lock)
         {
             _position = position - 1;
@@ -66,9 +66,9 @@ public sealed class QueueManager : IQueueManager
         return meta;
     }
 
-    public SongMetadata? IncrementSong()
+    public AudioMetadata? IncrementSong()
     {
-        SongMetadata meta;
+        AudioMetadata meta;
         lock (_lock)
         {
             if (_position + 1 >= _songList.Count) return null;
@@ -79,9 +79,9 @@ public sealed class QueueManager : IQueueManager
         return meta;
     }
 
-    public SongMetadata? DecrementSong()
+    public AudioMetadata? DecrementSong()
     {
-        SongMetadata meta;
+        AudioMetadata meta;
         lock (_lock)
         {
             if (_position <= 0) return null;
@@ -92,15 +92,35 @@ public sealed class QueueManager : IQueueManager
         return meta;
     }
 
-    public bool IsAtStart() { lock (_lock) return _position == 0; }
-    public bool IsAtEnd()   { lock (_lock) return _position >= _songList.Count - 1; }
-
-    public void Enqueue(SongMetadata song)
+    public bool IsAtStart()
     {
         lock (_lock)
-            _songList.Add(song);
+            return _position == 0;
+    }
 
-        QueueUpdated?.Invoke();
+    public bool IsAtEnd()
+    {
+        lock (_lock)
+            return _position >= _songList.Count - 1;
+    }
+
+    public bool Enqueue(AudioMetadata meta)
+    {
+        var isUnique = false;
+
+        lock (_lock)
+        {
+            if (!_songList.Contains(meta)) 
+            {
+                _songList.Add(meta);
+                isUnique = true;
+            };
+        }
+
+        if (isUnique)
+            QueueUpdated?.Invoke();
+
+        return isUnique;
     }
 
     public void RemoveAt(int index)
