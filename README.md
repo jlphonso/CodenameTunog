@@ -2,15 +2,27 @@
 > A simple C#-based music player aimed to play vast amount of content.
 
 TODOs (CORE):
-- [ ] implement music indexing of `%userprofile%/Music` (or maybe not)
-- [ ] implement a limited form of music indexing
-    - [ ] metadata reading
-    - [ ] artwork display
-- [ ] metadata lookup and fetching via iTunes API (or maybe not)
+- [ ] implement music indexing of `%userprofile%/Music` (or maybe not, cancelled)
+- [ ] metadata lookup and fetching via iTunes API (or maybe not, cancelled)
+- [x] implement a limited form of music indexing
+    - [x] metadata reading
+    - [x] artwork reading
 - [x] music queue
 - [x] music playback
-- [ ] 
 
 TODOs (UI):
-- [ ] implement music player
-- [ ] implement configuration thingys via a topbar thingamajig
+- [x] implement music player
+    - [x] playback controls
+    - [x] title, artist & artwork display
+- [] implement topbar controls (almost there)
+    - file related
+        - [x] file & folder loading
+        - [x] exit button
+    
+    - audio related
+        - [ ] output device switch
+        - [ ] speed choices
+        - [ ] quick volume controls
+    
+    - theme related
+        - [ ] theme switching (light & dark)
