@@ -8,12 +8,18 @@ public sealed class AudioPlayback
     private AudioSound? currentSound;
 
     float _volume = 0;
+    float _pitch = 0;
     PlaybackState _state = default;
 
     public float TimePositionSeconds
     {
         get => currentSound?.GetTimePositionSeconds() ?? 0;
         set => currentSound?.SetTimePositionSeconds(value);
+    }
+    public float Pitch
+    {
+        get => _pitch;
+        set => OnPitchChanged(value);
     }
     public float Volume
     {
@@ -23,6 +29,14 @@ public sealed class AudioPlayback
     public PlaybackState State => _state;
 
     public event EventHandler<PlaybackState>? StateChanged;
+
+    private void OnPitchChanged(float value)
+    {
+        if (_pitch == value) return;
+
+        _pitch = value;
+        currentSound?.Pitch = value;
+    }
 
     private void OnVolumeChanged(float value)
     {
@@ -43,18 +57,19 @@ public sealed class AudioPlayback
     public void Rewind() => currentSound?.Rewind();
     public void Stop() => currentSound?.Stop();
 
-    public void SetState(AudioDevice newDevice, AudioSound newSound)
+    internal void SetAttachables(AudioDevice newDevice, AudioSound newSound)
     {
         currentSound = newSound;
         currentDevice = newDevice;
 
         currentDevice.Gain = _volume;
+        currentSound.Pitch = _pitch;
         currentSound.StateChanged += OnSoundStateChanged;
     }
 
-    public void SetState(AudioDevice newDevice)
+    internal void SetAttachables(AudioDevice newDevice)
     {
-        SetState(newDevice, currentSound!);
+        SetAttachables(newDevice, currentSound!);
     }
 
     public void Update() => currentDevice?.Update();

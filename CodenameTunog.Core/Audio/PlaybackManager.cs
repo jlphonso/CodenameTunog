@@ -43,7 +43,7 @@ public sealed class PlaybackManager : IPlaybackManager
         // TODO: optimize ts man, just cache the fuck out of it
         foreach (var device in GetPlaybackDevices())
         {
-            if (device.Id == currentDevice.Description.Id)
+            if (currentDevice.Description.Id == device.Id - 1)
                 return device;
         }
 
@@ -61,7 +61,7 @@ public sealed class PlaybackManager : IPlaybackManager
         currentDevice.Dispose();
         currentDevice = adapter.CreatePlaybackDevice(deviceDesc);
 
-        currentPlayback.SetState(currentDevice);
+        currentPlayback.SetAttachables(currentDevice);
     }
 
     public bool TryLoadFile(string path)
@@ -71,7 +71,7 @@ public sealed class PlaybackManager : IPlaybackManager
         try
         {
             currentSound = currentDevice.CreateSoundFromFile(path, SoundFlags.Streaming);
-            currentPlayback.SetState(currentDevice, currentSound);
+            currentPlayback.SetAttachables(currentDevice, currentSound);
 
             return true;
         }
