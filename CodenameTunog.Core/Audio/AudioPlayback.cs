@@ -4,6 +4,8 @@ namespace CodenameTunog.Core.Audio;
 
 public sealed class AudioPlayback
 {
+    public string PlaybackPath { get; private set; } = "";
+
     private AudioDevice? currentDevice;
     private AudioSound? currentSound;
 
@@ -57,19 +59,49 @@ public sealed class AudioPlayback
     public void Rewind() => currentSound?.Rewind();
     public void Stop() => currentSound?.Stop();
 
-    internal void SetAttachables(AudioDevice newDevice, AudioSound newSound)
+    internal void SetPlaybackPath(string path) => PlaybackPath = path;
+
+    internal void SetDevice(AudioDevice newDevice)
     {
-        currentSound = newSound;
         currentDevice = newDevice;
 
         currentDevice.Gain = _volume;
+    }
+
+    /// <summary>
+    /// Used for changing sound without state syncing.
+    /// </summary>
+    internal void SetSound(AudioSound newSound)
+    {
+        currentSound = newSound;
+
         currentSound.Pitch = _pitch;
         currentSound.StateChanged += OnSoundStateChanged;
     }
 
-    internal void SetAttachables(AudioDevice newDevice)
+    /// <summary>
+    /// Used for changing sound with state syncing.
+    /// </summary>
+    internal void SwitchSound(AudioSound newSound)
     {
-        SetAttachables(newDevice, currentSound!);
+        if (currentSound is null) return;
+        var timePos = currentSound.GetTimePositionSeconds();
+
+        SetSound(newSound);
+        currentSound.SetTimePositionSeconds(timePos);
+
+        switch (_state)
+        {
+            case PlaybackState.Playing:
+                currentSound.Play();
+                break;
+            case PlaybackState.Paused:
+                currentSound.Pause();
+                break;
+            case PlaybackState.Stopped:
+                currentSound.Stop();
+                break;
+        }
     }
 
     public void Update() => currentDevice?.Update();

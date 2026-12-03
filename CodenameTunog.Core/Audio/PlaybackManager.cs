@@ -58,10 +58,14 @@ public sealed class PlaybackManager : IPlaybackManager
 
     public void ChangePlaybackDevice(in AudioDeviceDesc deviceDesc)
     {
+        currentSound?.Dispose();
         currentDevice.Dispose();
-        currentDevice = adapter.CreatePlaybackDevice(deviceDesc);
 
-        currentPlayback.SetAttachables(currentDevice);
+        currentDevice = adapter.CreatePlaybackDevice(deviceDesc);
+        currentSound = currentDevice.CreateSoundFromFile(currentPlayback.PlaybackPath, SoundFlags.Streaming);
+
+        currentPlayback.SetDevice(currentDevice);
+        currentPlayback.SwitchSound(currentSound);
     }
 
     public bool TryLoadFile(string path)
@@ -71,7 +75,8 @@ public sealed class PlaybackManager : IPlaybackManager
         try
         {
             currentSound = currentDevice.CreateSoundFromFile(path, SoundFlags.Streaming);
-            currentPlayback.SetAttachables(currentDevice, currentSound);
+            currentPlayback.SetPlaybackPath(path);
+            currentPlayback.SetSound(currentSound);
 
             return true;
         }
