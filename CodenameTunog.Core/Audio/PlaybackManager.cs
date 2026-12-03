@@ -33,7 +33,8 @@ public sealed class PlaybackManager : IPlaybackManager
             Id = 0,
             SampleRate = 0,
             Channels = 0,
-        }); 
+        });
+        currentPlayback.SetDevice(currentDevice);
     }
 
     public AudioPlayback GetAudioPlayback() => currentPlayback;
@@ -58,14 +59,17 @@ public sealed class PlaybackManager : IPlaybackManager
 
     public void ChangePlaybackDevice(in AudioDeviceDesc deviceDesc)
     {
-        currentSound?.Dispose();
-        currentDevice.Dispose();
-
+        var oldDevice = currentDevice;
         currentDevice = adapter.CreatePlaybackDevice(deviceDesc);
-        currentSound = currentDevice.CreateSoundFromFile(currentPlayback.PlaybackPath, SoundFlags.Streaming);
-
         currentPlayback.SetDevice(currentDevice);
-        currentPlayback.SwitchSound(currentSound);
+
+        if (currentSound is not null)
+        {
+            currentSound = currentDevice.CreateSoundFromFile(currentPlayback.PlaybackPath, SoundFlags.Streaming);
+            currentPlayback.SwitchSound(currentSound);
+        }
+
+        oldDevice.Dispose();
     }
 
     public bool TryLoadFile(string path)
