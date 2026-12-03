@@ -5,6 +5,8 @@
         xmlns:ui="using:FluentAvalonia.UI.Controls"
         xmlns:ic="using:FluentIcons.Avalonia.Fluent"
         xmlns:vm="using:CodenameTunog.UI.ViewModels"
+        xmlns:conv="using:CodenameTunog.UI.Converters"
+        xmlns:obs="using:CodenameTunog.UI.Observables"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="680"
         x:Class="CodenameTunog.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
@@ -16,51 +18,72 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
+  <Window.Resources>
+    <ControlTheme x:Key="PickerMenu" TargetType="MenuItem"
+                  BasedOn="{StaticResource {x:Type MenuItem}}"
+                  x:DataType="obs:IMenuChoice">
+        <Setter Property="Header" Value="{Binding Label}"/>
+        <Setter Property="ToggleType" Value="Radio"/>
+        <Setter Property="GroupName" Value="{Binding PickerGroup.GroupName}"/>
+        <Setter Property="IsChecked" Value="{Binding IsSelected}"/>
+        <Setter Property="Command" Value="{Binding OnPick}"/>
+        <Setter Property="CommandParameter" Value="{Binding}"/>
+    </ControlTheme>
+  </Window.Resources>
+
   <DockPanel LastChildFill="True">
     <!-- Topbar menu -->
     <Menu DockPanel.Dock="Top">
-      <MenuItem Header="_Media">
-        <MenuItem Header="Open _File" Command="{Binding OpenFileClick}">
+      <MenuItem Header="_File">
+        <MenuItem Header="Open _File" Command="{Binding ClickOnOpenFileCommand}">
           <MenuItem.Icon>
             <ic:SymbolIcon Symbol="Document" />
           </MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="Open _Folder">
+        <MenuItem Header="Open _Folder" Command="{Binding ClickOnOpenFolderCommand}">
           <MenuItem.Icon>
             <ic:SymbolIcon Symbol="Folder" />
           </MenuItem.Icon>
         </MenuItem>
         <Separator />
-        <MenuItem Header="_Exit">
+        <MenuItem Header="E_xit" Command="{Binding ClickOnExitCommand}">
           <MenuItem.Icon>
             <ic:SymbolIcon Symbol="ArrowExit" />
           </MenuItem.Icon>
         </MenuItem>
       </MenuItem>
       <MenuItem Header="_Audio">
-        <MenuItem Header="Audio _Device" />
+        <MenuItem Header="Output _Device"
+                  ItemsSource="{Binding AudioDevicePicker.Choices}"
+                  ItemContainerTheme="{StaticResource PickerMenu}" />
         <Separator />
-        <MenuItem Header="_Increase volume">
+        <MenuItem Header="_Speed"
+                  ItemsSource="{Binding AudioSpeedPicker.Choices}"
+                  ItemContainerTheme="{StaticResource PickerMenu}">
+          <MenuItem.Icon>
+            <ic:SymbolIcon Symbol="TopSpeed" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="_Increase volume" Command="{Binding ClickOnIncreaseVolumeCommand}">
           <MenuItem.Icon>
             <ic:SymbolIcon Symbol="Speaker2" />
           </MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="D_ecrease volume">
+        <MenuItem Header="D_ecrease volume" Command="{Binding ClickOnDecreaseVolumeCommand}">
           <MenuItem.Icon>
             <ic:SymbolIcon Symbol="Speaker1" />
           </MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="_Mute">
+        <MenuItem Header="{Binding AudioIsMuted, Converter={x:Static conv:MainWindowConverters.ToggleMuteHeader}}"
+                  Command="{Binding ClickOnToggleMuteVolumeCommand}">
           <MenuItem.Icon>
-            <ic:SymbolIcon Symbol="SpeakerMute" />
+            <ic:SymbolIcon Symbol="{Binding AudioIsMuted, Converter={x:Static conv:MainWindowConverters.ToggleMuteIcon}}" />
           </MenuItem.Icon>
         </MenuItem>
       </MenuItem>
-      <MenuItem Header="_Theme">
-        <MenuItem Header="Sys_tem Default" />
-        <MenuItem Header="_Light" />
-        <MenuItem Header="_Dark" />
-      </MenuItem>
+      <MenuItem Header="_Theme"
+                ItemsSource="{Binding ThemePicker.Choices}"
+                ItemContainerTheme="{StaticResource PickerMenu}" />
     </Menu>
 
     <!-- Main Content -->

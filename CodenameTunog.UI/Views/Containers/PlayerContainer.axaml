@@ -38,7 +38,7 @@
       </Panel>
       </Border>
       <TextBlock Name="MusicTitleDisplay"
-          Text="{Binding CurrentSong.Title, TargetNullValue=-, FallbackValue=-}"
+          Text="{Binding CurrentSong.Title, TargetNullValue='', FallbackValue=''}"
           FontWeight="SemiBold"
           FontSize="24"
           Margin="0,16,0,0"
@@ -51,17 +51,19 @@
                   RelativePanel.AlignHorizontalCenterWith="MusicCoverContainer"
                   RelativePanel.Below="MusicTitleDisplay">
         <TextBlock Name="MusicArtistDisplay"
-            Text="{Binding CurrentSong.Artist, TargetNullValue=-,FallbackValue=-}"
+            Text="{Binding CurrentSong.Artist, TargetNullValue='',FallbackValue=''}"
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             FontSize="16" />
         <ic:SymbolIcon Symbol="Circle"
                        IconVariant="Filled"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       IsVisible="{Binding CurrentSong.Year, FallbackValue=False, Converter={x:Static ObjectConverters.IsNotNull}}"
                        FontSize="4"
                        Margin="0,2,0,0" />
         <TextBlock Name="MusicYearCreationDisplay"
-            Text="{Binding CurrentSong.Year, TargetNullValue=20XX,FallbackValue=20XX}"
+            Text="{Binding CurrentSong.Year, TargetNullValue=20XX, FallbackValue=20XX}"
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            IsVisible="{Binding CurrentSong.Year, FallbackValue=False, Converter={x:Static ObjectConverters.IsNotNull}}"
             FontSize="16" />
       </StackPanel>
     </RelativePanel>

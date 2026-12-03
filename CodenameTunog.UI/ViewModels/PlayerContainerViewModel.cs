@@ -4,13 +4,16 @@ using CodenameTunog.Core.Audio;
 using CodenameTunog.Core.Index;
 using CodenameTunog.Core.Native.Audio;
 using CodenameTunog.UI.Observables;
+using CodenameTunog.UI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodenameTunog.UI.ViewModels;
 
 public partial class PlayerContainerViewModel : ViewModelBase
 {
+    private readonly IConfigurationService _configurationService;
     private readonly IPlaybackManager _playbackManager;
     private readonly IQueueManager _queueManager;
 
@@ -35,6 +38,8 @@ public partial class PlayerContainerViewModel : ViewModelBase
     [ObservableProperty]
     public partial float StateCurrentVolume { get; set; } = 1;
 
+    public bool StateVolumeIsMuted { get; set; } = false;
+
     [ObservableProperty]
     public partial float StateUnmutedVolume { get; set; }
 
@@ -42,8 +47,9 @@ public partial class PlayerContainerViewModel : ViewModelBase
 
     public bool QueueIsAtEnd => _queueManager.IsAtEnd();
 
-    public PlayerContainerViewModel(IPlaybackManager playbackManager, IQueueManager queueManager)
+    public PlayerContainerViewModel(IConfigurationService configurationService, IPlaybackManager playbackManager, IQueueManager queueManager)
     {
+        _configurationService = configurationService;
         _playbackManager = playbackManager;
         _queueManager = queueManager;
 
@@ -52,6 +58,12 @@ public partial class PlayerContainerViewModel : ViewModelBase
             OnPropertyChanged(nameof(QueueIsAtStart));
             OnPropertyChanged(nameof(QueueIsAtEnd));
         });
+
+        StateVolumeIsMuted = _configurationService.GetValueOrDefault("audio.isMuted", false);
+        var loadedVolume = _configurationService.GetValueOrDefault<float>("audio.volume", 1);
+
+        StateUnmutedVolume = loadedVolume;
+        StateCurrentVolume = StateVolumeIsMuted ? 0 : loadedVolume;
 
         var playback = _playbackManager.GetAudioPlayback();
         playback.Volume = StateCurrentVolume;
@@ -99,6 +111,12 @@ public partial class PlayerContainerViewModel : ViewModelBase
     {
         var playback = _playbackManager.GetAudioPlayback();
         playback.Volume = value;
+
+        var mainView = App.Services.GetRequiredService<MainViewModel>();
+        mainView.AudioIsMuted = value == 0;
+        StateVolumeIsMuted = value == 0;
+
+        _configurationService.SetValue("audio.volume", StateVolumeIsMuted ? StateUnmutedVolume : value);
     }
 
     [RelayCommand]
@@ -115,14 +133,17 @@ public partial class PlayerContainerViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleMuteVolume()
     {
-        if (StateCurrentVolume > 0.01)
+        StateVolumeIsMuted = !StateVolumeIsMuted;
+        _configurationService.SetValue("audio.isMuted", StateVolumeIsMuted);
+
+        if (!StateVolumeIsMuted)
         {
-            StateUnmutedVolume = StateCurrentVolume;
-            StateCurrentVolume = 0;
+            StateCurrentVolume = StateUnmutedVolume;
         }
         else
         {
-            StateCurrentVolume = StateUnmutedVolume;
+            StateUnmutedVolume = StateCurrentVolume;
+            StateCurrentVolume = 0;
         }
     }
 

@@ -14,15 +14,15 @@ TODOs (UI):
 - [x] implement music player
     - [x] playback controls
     - [x] title, artist & artwork display
-- [] implement topbar controls (almost there)
+- [x] implement topbar controls (almost there)
     - file related
         - [x] file & folder loading
         - [x] exit button
     
     - audio related
-        - [ ] output device switch
-        - [ ] speed choices
-        - [ ] quick volume controls
+        - [x] output device switch
+        - [x] speed choices
+        - [x] quick volume controls
     
     - theme related
-        - [ ] theme switching (light & dark)
+        - [x] theme switching (light & dark)

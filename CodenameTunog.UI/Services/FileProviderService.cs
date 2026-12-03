@@ -30,7 +30,7 @@ public class FileProviderService(TopLevel target) : IFileProviderService
         var folders = await target.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             Title = "Open Folder",
-            AllowMultiple = false
+            AllowMultiple = false,
         });
 
         return folders.Count >= 1 ? folders[0] : null;
