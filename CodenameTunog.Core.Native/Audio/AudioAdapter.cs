@@ -79,7 +79,7 @@ public sealed unsafe class AudioAdapter : IDisposable
         for (uint i = 0; i < playbackDeviceCount; i += 1)
         {
             var device = &playbackDevices[i];
-            var name = Marshal.PtrToStringUTF8(device->Name_0) ?? string.Empty;
+            var name = Marshal.PtrToStringUTF8((nint)(&device->Name_0)) ?? string.Empty;
 
             playbackDeviceInfos.Add(new AudioDeviceInfo
             {
