@@ -14,34 +14,36 @@
     <vm:PlayerContainerViewModel />
   </Design.DataContext>
 
-  <StackPanel VerticalAlignment="Center">
-    <RelativePanel Margin="32,16">
+  <Grid RowDefinitions="*,Auto,*,Auto">
+    <!-- Music Information -->
+    <RelativePanel Margin="32,16,32,0"
+                   Grid.Row="1">
       <Border Name="MusicCoverContainer"
           Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
           CornerRadius="8"
           BoxShadow="0 4 8 -2 #40000000"
           RelativePanel.AlignHorizontalCenterWithPanel="True"
           RelativePanel.AlignTopWithPanel="True">
-      <Panel ClipToBounds="True">
-        <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
-            IsVisible="{Binding CurrentSong.Cover, Converter={x:Static ObjectConverters.IsNull}}">
-          <ic:SymbolIcon Symbol="MusicNote2"
-                         Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                         FontSize="180" />
-        </Border>
-        <Image Name="MusicCoverImage"
-               Margin="0"
-               Height="360"
-               Width="360"
-               Source="{Binding CurrentSong.Cover}"
-               Stretch="Uniform" />
-      </Panel>
+        <Panel ClipToBounds="True">
+          <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
+              IsVisible="{Binding CurrentSong.Cover, Converter={x:Static ObjectConverters.IsNull}}">
+            <ic:SymbolIcon Symbol="MusicNote2"
+                          Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                          FontSize="180" />
+          </Border>
+          <Image Name="MusicCoverImage"
+                Margin="0"
+                Height="360"
+                Width="360"
+                Source="{Binding CurrentSong.Cover}"
+                Stretch="Uniform" />
+        </Panel>
       </Border>
       <TextBlock Name="MusicTitleDisplay"
           Text="{Binding CurrentSong.Title, TargetNullValue='', FallbackValue=''}"
           FontWeight="SemiBold"
           FontSize="24"
-          Margin="0,16,0,0"
+          Margin="0,8,0,0"
           RelativePanel.AlignHorizontalCenterWith="MusicCoverContainer"
           RelativePanel.Below="MusicCoverContainer" />
       <StackPanel Name="MusicAdditionalInfoDisplay"
@@ -68,7 +70,9 @@
       </StackPanel>
     </RelativePanel>
 
-    <StackPanel Margin="32,8">
+    <!-- Playback Controls -->
+    <StackPanel Margin="32,8,32,16"
+                Grid.Row="3">
       <StackPanel.Styles>
         <!-- Button style as Subdued -->
         <Style Selector="Button">
@@ -146,9 +150,9 @@
         <Popup Name="TimePositionHoverPopup"
                PlacementTarget="{Binding #TimePositionSlider}"
                Placement="TopEdgeAlignedLeft"
-               VerticalOffset="-4">
-          <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                  BorderBrush="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+               VerticalOffset="-8">
+          <Border Background="{DynamicResource FlyoutPresenterBackground}"
+                  BorderBrush="{DynamicResource SurfaceStrokeColorFlyoutBrush}"
                   BorderThickness="1"
                   CornerRadius="4"
                   Padding="6,2">
@@ -156,9 +160,9 @@
           </Border>
         </Popup>
       </Panel>
-      
-      <!-- Playback Controls -->
-      <RelativePanel>
+
+      <!-- Playback Buttons -->
+      <RelativePanel Margin="0,-4,0,0">
         <StackPanel Name="PlaybackButtonsContainer"
                     Orientation="Horizontal"
                     Spacing="16"
@@ -223,5 +227,5 @@
         </StackPanel>
       </RelativePanel>
     </StackPanel>
-  </StackPanel>
+  </Grid>
 </UserControl>
